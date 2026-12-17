@@ -1,22 +1,33 @@
 public class CaseVide extends Case{
 
-    @Override
     int getSoin() {
         return 0;
     }
 
-    @Override
     int getValeur() {
         return 0;
     }
 
-    @Override
     int getAttaque() {
         return 0;
     }
 
-    @Override
     int getMonstreHp() {
         return 0;
+    }
+
+    @Override
+    void accept(VisiteurCase v) {
+        v.visiterCaseVide(this);
+    }
+
+    @Override
+    void acceptAffichage(VisiteurAffichage v) {
+        v.visiterCaseVide(this);
+    }
+
+    @Override
+    public String toString(){
+        return "";
     }
 }

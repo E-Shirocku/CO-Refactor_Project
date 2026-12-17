@@ -13,23 +13,37 @@ public class DecorateurBaseCase extends Case{
         this.hpMonstre = hpMonstre;
     }
 
-    @Override
     int getSoin() {
         return soin;
     }
 
-    @Override
     int getValeur() {
         return or;
     }
 
-    @Override
     int getAttaque() {
         return attaque;
     }
 
-    @Override
-    int getMonstreHp() {
+    int getHpMonstre() {
         return hpMonstre;
+    }
+
+    void setHpMonstre(int hpMonstre){ this.hpMonstre = hpMonstre; }
+
+
+
+    @Override
+    void accept(VisiteurCase v) {
+        if (_original != null) {
+            _original.accept(v);
+        }
+    }
+
+    @Override
+    void acceptAffichage(VisiteurAffichage v) {
+        if (_original != null) {
+            _original.acceptAffichage(v);
+        }
     }
 }

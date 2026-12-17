@@ -1,6 +1,8 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Controleur implements KeyListener{
 	
@@ -31,30 +33,62 @@ public class Controleur implements KeyListener{
 		return vp;
 	}
 
-	private void rencontre(int xNew,int yNew){
+	public static Case processVictoire(Case caseActuelle, int valeurOr) {
+		List<DecorateurBaseCase> aGarder = new ArrayList<>();
+		Case c = caseActuelle;
+		while (c instanceof DecorateurBaseCase) {
+			DecorateurBaseCase decorateur = (DecorateurBaseCase) c;
+			if (!(decorateur instanceof DecorateurMonstre)) {
+				aGarder.add(decorateur);
+			}
+			c = decorateur._original;
+		}
+
+		Case resultat = new CaseVide();
+
+		//Je veux garder mes décorateurs dans le même ordre, donc je parcours la liste à l'envers
+		for (int i = aGarder.size() - 1; i >= 0; i--) {
+			DecorateurBaseCase d = aGarder.get(i);
+			if (d instanceof DecorateurOr) {
+				resultat = new DecorateurOr(resultat, d.getValeur());
+			} else if (d instanceof DecorateurArme) {
+				resultat = new DecorateurArme(resultat, d.getAttaque());
+			} else if (d instanceof DecorateurPotion) {
+				resultat = new DecorateurPotion(resultat, d.getSoin());
+			}
+		}
+		return new DecorateurOr(resultat, valeurOr);
+	}
+
+	private void rencontre(int xNew, int yNew) {
 		Heros h = (Heros) plateau[xHeros][yHeros];
-		try{
-		if(h.rencontrer(plateau[xNew][yNew])){
-		points += plateau[xNew][yNew].getValeur();
+		VisiteurInteraction visiteur = new VisiteurInteraction(h);
+
+		plateau[xNew][yNew].accept(visiteur);
+		visiteur.finaliserRencontre();
+
+		points += visiteur.getPointsGagnes();
 		vp.upPoint(points);
-		plateau[xNew][yNew] = h;
-		plateau[xHeros][yHeros] = factory.createCase();
-		vp.update(plateau[xHeros][yHeros],xHeros,yHeros);
-		vp.update(plateau[xNew][yNew],xNew,yNew);
-		xHeros = xNew;
-		yHeros = yNew;
+
+		if (visiteur.peutSeDeplacer()) {
+			plateau[xNew][yNew] = h;
+			plateau[xHeros][yHeros] = factory.createCase();
+			vp.update(plateau[xHeros][yHeros], xHeros, yHeros);
+			vp.update(plateau[xNew][yNew], xNew, yNew);
+			xHeros = xNew;
+			yHeros = yNew;
+		} else if (visiteur.isMonstreVaincuCeTour()) {
+			// Retire le monstre vaincu, garde les autres récompenses (arme/potion/or) et ajoute les
+			// points de vie du monstre en tant que pièces d'or pour les points
+			Case nouvelleCase = processVictoire(plateau[xNew][yNew], visiteur.getValeurOrDrop());
+			plateau[xNew][yNew] = nouvelleCase;
+			vp.update(plateau[xNew][yNew], xNew, yNew);
+		} else {
+			vp.update(plateau[xNew][yNew], xNew, yNew);
 		}
-		else{
-		Monstre m = (Monstre) plateau[xNew][yNew];
-		if(m.getPv() <= 0){
-			plateau[xNew][yNew] = new Or(m.getValeur());
-			vp.update(plateau[xNew][yNew],xNew,yNew);
-		}
-		}
-	}catch(IllegalStateException e){
-		throw e;
 	}
-	}
+
+
 
 	public void end(){
 	Container fenetre=this.vp.getParent();

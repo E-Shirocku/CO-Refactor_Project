@@ -16,39 +16,40 @@ public class VueCase extends JPanel{
 	}
 
 	@Override
-	public void paintComponent(Graphics pin){
-		Graphics p=pin.create();
-			p.setColor(Color.gray);
-			if(c instanceof Heros){
-				p.setColor(Color.cyan);
+	public void paintComponent(Graphics pin) {
+		super.paintComponent(pin);
+		Graphics p = pin.create();
+		try {
+			VisiteurAffichage vis = new VisiteurAffichage();
+			if (this.c != null) {
+				this.c.acceptAffichage(vis);
 			}
-			if(c instanceof Or){
-				p.setColor(Color.yellow);
-			}
-			if(c instanceof Monstre){
-				p.setColor(Color.red);
-			}
-			if(c instanceof Arme){
-				p.setColor(Color.orange);
-			}
-			if(c instanceof Potion){
-				p.setColor(Color.green);
-			}
-			p.fillRect(2,2,146,296);
 
-			p.setColor(Color.black);
-			Font f=new Font("Times new roman",Font.BOLD,16);
+			p.setColor(vis.getCouleurFond());
+			p.fillRect(2, 2, getWidth() - 4, getHeight() - 4);
+
+			p.setColor(Color.BLACK);
+			Font f = new Font("Times new roman", Font.BOLD, 15);
 			p.setFont(f);
-			String pv=this.c.getLabelPv();
-			if(pv!=null){
-			p.drawString("HP: "+pv,50,50);
+
+			int y = 30;
+			if (vis.getLabelPv() != null) {
+				p.drawString("HP: " + vis.getLabelPv(), 15, y);
+				y += 25;
 			}
-			p.drawString(this.c.getLabel(),50,150);	
-			String val=this.c.getLabelValeur();
-			if(val!=null){
-			p.drawString(": "+val,100,250);
-			}		
-	}	
+
+			for (String elem : vis.getElements()) {
+				p.drawString(elem, 15, y);
+				y += 22;
+			}
+
+			if (vis.getValeurTotale() > 0) {
+				p.drawString("Val: " + vis.getValeurTotale(), 15, Math.max(y + 10, getHeight() - 25));
+			}
+		} finally {
+			p.dispose();
+		}
+	}
 
 
 }

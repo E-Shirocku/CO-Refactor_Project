@@ -1,81 +1,64 @@
-
-
-public class Heros extends Case{
+public class Heros extends Case {
 	protected int pv;
-	protected Arme wp;
+	protected int attaque;
+	protected int dernierPointsGagnes;
 
-	public Heros(){
-		this.pv=10;
-		this.wp=null;
+	public Heros() {
+		this.pv = 10;
+		this.attaque = 0;
+		this.dernierPointsGagnes = 0;
 	}
 
-	public int getValeur(){
-		return 0;
+
+	public int getDernierPointsGagnes() {
+		return this.dernierPointsGagnes;
 	}
 
-	public void setPv(int v) throws IllegalStateException{
-		pv+=v;
-		if(pv<=0){
+	public void setPv(int v) throws IllegalStateException {
+		pv += v;
+		if (pv <= 0) {
 			throw new IllegalStateException("mort");
 		}
 	}
 
-	public void setWp(Arme a){
-		if(a.getValeur()>wp.getValeur()){
-			wp=a;
+	public void setAttaque(int valeur) {
+		if (valeur > attaque) {
+			attaque = valeur;
 		}
 	}
 
-	public boolean rencontrer(Case c){
-		if(c instanceof Monstre){
-		Monstre m=(Monstre) c;
-		if(this.wp==null){
-			int mpv=m.getPv();
-			m.setPv(mpv-this.pv);
-			try{
-			this.setPv(-mpv);}
-			catch(IllegalStateException e){
-			throw e;
-			}
-			return true;
-		}else{
-			int mpv=m.getPv();			
-			m.setPv(mpv-this.wp.getValeur());
-			this.wp.setValeur(this.wp.getValeur()-mpv);
-			if(this.wp.getValeur()<=0){
-				this.wp=null;
-			}
-			return false;
-		}
-		}
-		if(c instanceof Arme){
-		Arme a=(Arme) c;
-		if(this.wp==null){
-			this.wp=a;
-		}else{
-			this.setWp(a);
-		}
-		return true;
-		}
-		if(c instanceof Potion){
-		Potion p=(Potion) c;
-		this.pv+=p.getValeur();
-		return true;
-		}
-		return true;
+	public boolean rencontrer(Case c) {
+		VisiteurInteraction visiteur = new VisiteurInteraction(this);
+		c.accept(visiteur);
+		visiteur.finaliserRencontre();
+		this.dernierPointsGagnes = visiteur.getPointsGagnes();
+		return visiteur.peutSeDeplacer();
 	}
 
-	public String getLabelValeur(){
-		if(wp==null){
+	@Override
+	void accept(VisiteurCase v) {
+		// Le héros est sur le plateau, pas une case décorée
+	}
+
+	@Override
+	void acceptAffichage(VisiteurAffichage v) {
+		v.visiterHeros(this);
+	}
+
+	public String getLabelValeur() {
+		if (this.attaque <= 0) {
 			return null;
 		}
-		return wp.getLabelValeur();
+		return String.valueOf(this.attaque);
 	}
-	public String getLabelPv(){
+
+	public String getLabelPv() {
 		return String.valueOf(this.pv);
 	}
-	public String getLabel(){
+
+	public String getLabel() {
 		return "Heros";
 	}
+
 
 }
