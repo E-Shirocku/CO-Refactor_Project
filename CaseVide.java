@@ -1,21 +1,22 @@
 public class CaseVide extends Case{
-    @Override
-    String getLabel() {
-        return "";
-    }
 
     @Override
-    String getLabelPv() {
-        return "";
-    }
-
-    @Override
-    String getLabelValeur() {
-        return "";
+    int getSoin() {
+        return 0;
     }
 
     @Override
     int getValeur() {
+        return 0;
+    }
+
+    @Override
+    int getAttaque() {
+        return 0;
+    }
+
+    @Override
+    int getMonstreHp() {
         return 0;
     }
 }

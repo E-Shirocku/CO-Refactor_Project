@@ -1,9 +1,10 @@
 abstract class Case{
+	//TODO retirer valeur
 	protected int valeur=0;
-	abstract String getLabel();
-	abstract String getLabelPv();
-	abstract String getLabelValeur();
+	abstract int getSoin();
 	abstract int getValeur();
+	abstract int getAttaque();
+	abstract int getMonstreHp();
 
 	public static Case newCase(){
 		double r=Math.random();
